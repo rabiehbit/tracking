@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitarcell Management</title>
+
+<!-- Libraries for PDF/Image Export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+:root {
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger-soft: #fef2f2;
+  --mtc-color: #0099cc;
+  --alfa-color: #eab308;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text-main);
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Header */
+nav {
+  background: #ffffff;
+  color: var(--text-main);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap; /* Allow wrapping on small screens */
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+
+.brand { 
+  font-weight: 800; 
+  font-size: 1.25rem; 
+  letter-spacing: -0.025em;
+  color: var(--primary);
+  margin-right: auto;
+}
+
+.wallets-wrapper {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.wallet-display {
+  background: #f1f5f9;
+  padding: 0.3rem 0.6rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.wallet-mtc { border-color: var(--mtc-color); color: #0c4a6e; background: #f0f9ff; }
+.wallet-alfa { border-color: var(--alfa-color); color: #713f12; background: #fefce8; }
+
+.add-fund-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9em;
+  line-height: 1;
+  transition: background 0.2s;
+}
+
+.add-fund-btn:hover { background: var(--primary-hover); }
+
+/* Layout */
+.container { 
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1.5rem; 
+}
+
+.card {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.02);
+  border: 1px solid var(--border);
+}
+
+h2 { 
+  margin: 0 0 1.25rem 0; 
+  font-size: 1.1rem; 
+  font-weight: 700;
+  color: var(--text-main);
+  border-left: 4px solid var(--primary);
+  padding-left: 0.75rem;
+}
+
+/* Forms */
+input, select, button {
+  width: 100%;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+input, select {
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:hover { opacity: 0.9; }
+
+button.secondary {
+  background: #f1f5f9;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+/* List Items */
+.item {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+}
+
+.item.unpaid { 
+  background: var(--danger-soft);
+  border-color: #fecaca;
+  border-left: 4px solid var(--danger);
+}
+
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+
+.small-text { font-size: 0.8rem; color: var(--text-muted); }
+
+.badge {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.badge-paid { background: #dcfce7; color: #166534; }
+.badge-unpaid { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+
+.action-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.btn-small {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.75rem;
+  width: auto;
+  margin: 0;
+}
+
+.btn-delete { background: #fee2e2; color: var(--danger); }
+.btn-edit { background: #f1f5f9; color: var(--text-main); }
+.btn-pay { background: #dcfce7; color: var(--success); }
+.btn-invoice { background: #e0e7ff; color: var(--primary); }
+
+/* Stats */
+.stat-box {
+  background: #f8fafc;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+.stat-value { font-size: 1rem; font-weight: 700; display: block; }
+
+/* Catalog Styling */
+.catalog-group {
+  margin-bottom: 1.5rem;
+}
+.catalog-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+.catalog-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px dashed #f1f5f9;
+}
+.catalog-price {
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: right;
+}
+
+/* Analytics Table */
+.analytics-card {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 2px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 2000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.flex-row { display: flex; gap: 0.75rem; }
+
+/* CART STYLES */
+.cart-container {
+  margin-top: 1rem;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  display: none;
+}
+.cart-table {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.cart-table td {
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed #e2e8f0;
+}
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  border-top: 2px solid var(--border);
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+/* INVOICE PREVIEW STYLES */
+#invoiceCaptureArea {
+    background: #ffffff;
+    padding: 30px;
+    width: 350px; /* Standard mobile receipt width */
+    margin: 0 auto;
+    font-family: 'Inter', sans-serif;
+    color: #1e293b;
+    border: 1px solid #f1f5f9;
+}
+.inv-header { text-align: center; border-bottom: 2px solid #4f46e5; padding-bottom: 15px; margin-bottom: 20px; }
+.inv-logo { font-size: 1.5rem; font-weight: 900; color: #4f46e5; letter-spacing: -1px; }
+.inv-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; margin-bottom: 20px; }
+.inv-section { margin-bottom: 15px; }
+.inv-label { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: #94a3b8; margin-bottom: 2px; }
+.inv-value { font-size: 0.9rem; font-weight: 600; }
+.inv-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.inv-table th { font-size: 0.7rem; text-transform: uppercase; text-align: left; padding: 5px 0; border-bottom: 1px solid #e2e8f0; }
+.inv-table td { padding: 8px 0; font-size: 0.85rem; border-bottom: 1px solid #f8fafc; }
+.inv-total-section { margin-top: 20px; padding-top: 10px; border-top: 2px solid #f1f5f9; }
+.inv-footer { text-align: center; font-size: 0.7rem; color: #94a3b8; margin-top: 30px; }
+</style>
+</head>
+
+<body>
+
+<nav id="navbar" style="display:none">
+  <div style="display:flex; flex-direction:column; min-width: 100px;">
+    <div class="brand">BITARCELL</div>
+    <div class="small-text" style="font-weight:700; color:var(--primary)">1$ = 89,000 LBP</div>
+  </div>
+  
+  <div class="wallets-wrapper">
+      <!-- MTC Wallet -->
+      <div class="wallet-display wallet-mtc">
+        <span>MTC $</span> <span id="walletMTCDisplay">0</span>
+        <button class="add-fund-btn" style="background:var(--mtc-color)" onclick="openFundModal('MTC')">+</button>
+      </div>
+
+      <!-- ALFA Wallet -->
+      <div class="wallet-display wallet-alfa">
+        <span>Alfa $</span> <span id="walletAlfaDisplay">0</span>
+        <button class="add-fund-btn" style="background:var(--alfa-color)" onclick="openFundModal('Alfa')">+</button>
+      </div>
+
+      <!-- LBP Wallet -->
+      <div class="wallet-display">
+        <span style="color:var(--text-muted)">LBP</span> <span id="walletLBPDisplay">0</span>
+        <button class="add-fund-btn" onclick="openFundModal('LBP')">+</button>
+      </div>
+
+      <div style="cursor:pointer; padding:5px; font-size:1.2rem" id="openHistoryModal">🕒</div>
+  </div>
+</nav>
+
+<div class="container">
+  
+  <!-- LOGIN -->
+  <div class="card" id="loginCard">
+    <h2 style="border:none; text-align:center; padding:0">Authorized Access</h2>
+    <input id="loginUser" placeholder="Username">
+    <input id="loginPass" type="password" placeholder="Password">
+    <button id="loginBtn" style="margin-top:1.5rem">Login</button>
+  </div>
+
+  <!-- APP -->
+  <div id="app" style="display:none">
+
+    <div class="card">
+      <h2 id="serviceFormTitle">Add Service</h2>
+      <input id="sName" placeholder="Service Name">
+      <div class="flex-row">
+        <!-- New Wallet Type Selector for Cost -->
+        <select id="sWalletType" onchange="updateCostPlaceholder()">
+            <option value="LBP">Cost from LBP Wallet</option>
+            <option value="MTC">Cost from MTC Wallet ($)</option>
+            <option value="Alfa">Cost from Alfa Wallet ($)</option>
+        </select>
+        <input id="sCost" type="number" placeholder="Cost Price (LBP)">
+      </div>
+      <input id="sSell" type="number" placeholder="Selling Price (LBP)" style="margin-top:0.75rem">
+      <button id="addServiceBtn">Save Service</button>
+    </div>
+
+    <!-- HIDDEN PRICING CATALOG -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0">Pricing Catalog ($)</h2>
+        <button id="toggleCatalogBtn" class="secondary btn-small" style="width:auto; margin:0">Show Catalog</button>
+      </div>
+      <div id="catalogContent" style="display:none; margin-top:1.5rem">
+        <div id="catalogList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="saleFormTitle">New Sale / Invoice</h2>
+      <input id="cName" placeholder="Customer Name">
+      <input id="cPhone" placeholder="Phone Number">
+      
+      <!-- Cart Selection Area -->
+      <div class="flex-row" style="align-items: flex-end;">
+        <div style="flex:1">
+          <select id="serviceSelect" style="margin-top:0.75rem"></select>
+        </div>
+        <button id="addToCartBtn" class="secondary" style="width: auto; padding: 0.75rem 1rem; margin-top:0.75rem;">+ Add</button>
+      </div>
+
+      <!-- Cart Display Area -->
+      <div id="cartDisplay" class="cart-container">
+        <p class="small-text" style="margin:0 0 0.5rem 0; font-weight:700">CURRENT CART</p>
+        <table class="cart-table">
+            <tbody id="cartTableBody"></tbody>
+        </table>
+        <div class="cart-total-row">
+            <span>Total</span>
+            <div style="text-align:right">
+                <span id="cartTotalValue">LBP 0</span><br>
+                <small id="cartTotalValueUSD" style="color:var(--success)"></small>
+            </div>
+        </div>
+      </div>
+
+      <select id="salePaidStatus">
+        <option value="Paid">Paid</option>
+        <option value="Unpaid">Unpaid</option>
+      </select>
+      <button id="addSaleBtn">Process Invoice</button>
+      <button id="cancelEditBtn" class="secondary" style="display:none; margin-top:0.5rem">Cancel Edit</button>
+    </div>
+
+    <div class="card" id="unpaidSection">
+      <h2 style="border-left-color: var(--danger);">Unpaid Debts</h2>
+      <div id="unpaidTotalBox" class="stat-box" style="margin-bottom: 1rem; border-color: #fecaca; background: var(--danger-soft);">
+        <span class="stat-label" style="color: var(--danger)">Total Pending</span>
+        <span class="stat-value" id="unpaidTotalValue" style="color: var(--danger); font-size: 1.25rem;">LBP 0</span>
+        <span class="small-text" id="unpaidTotalValueUSD" style="color: var(--danger); font-weight:700"></span>
+      </div>
+      <div id="unpaidList" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Search Records</h2>
+      <input id="searchInput" placeholder="Search name or service...">
+      <div class="flex-row">
+        <button id="searchBtn">Search</button>
+        <button id="clearSearchBtn" class="secondary">Clear</button>
+      </div>
+      <div id="searchResults" class="list"></div>
+    </div>
+
+    <!-- COLLAPSIBLE REVENUE ANALYTICS -->
+    <div class="card analytics-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0">Revenue Analytics</h2>
+        <button id="toggleAnalyticsBtn" class="secondary btn-small" style="width:auto; margin:0">Show Analytics</button>
+      </div>
+      
+      <div id="analyticsContent" style="display:none; margin-top:1.5rem">
+        <p class="small-text" style="margin-bottom:0.5rem; font-weight:700">DAILY BREAKDOWN</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Count</th>
+              <th>Sales</th>
+              <th>Profit</th>
+            </tr>
+          </thead>
+          <tbody id="dailyAnalyticsTable"></tbody>
+        </table>
+
+        <p class="small-text" style="margin:1.5rem 0 0.5rem 0; font-weight:700">MONTHLY BREAKDOWN</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Count</th>
+              <th>Sales</th>
+              <th>Profit</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyAnalyticsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HIDDEN RECENT ACTIVITY -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0">Recent Invoices</h2>
+        <button id="toggleRecentBtn" class="secondary btn-small" style="width:auto; margin:0">Show Recent Sales</button>
+      </div>
+      <div id="recentActivityContent" style="display:none; margin-top:1.5rem">
+        <div id="salesList" class="list"></div>
+      </div>
+    </div>
+
+    <!-- HIDDEN SERVICE MANAGEMENT -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0">Service List</h2>
+        <button id="toggleServicesBtn" class="secondary btn-small" style="width:auto; margin:0">Show All Services</button>
+      </div>
+      <div id="servicesContent" style="display:none; margin-top:1.5rem">
+        <div id="servicesList" class="list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- INVOICE MODAL -->
+<div id="invoiceModal" class="modal">
+  <div class="modal-content" style="max-width: 450px; padding: 1.5rem;">
+    <div id="invoiceCaptureArea">
+        <div class="inv-header">
+            <div class="inv-logo">BITARCELL</div>
+            <div style="font-size: 0.6rem; color: #64748b; margin-top: 5px;">COMMUNICATION & SERVICES</div>
+        </div>
+        <div class="inv-meta">
+            <div><span style="font-weight:bold">INV #</span> <span id="invId">0000</span></div>
+            <div id="invDate">Jan 4, 2026</div>
+        </div>
+        <div class="inv-section">
+            <div class="inv-label">Customer</div>
+            <div class="inv-value" id="invCustomer">Guest</div>
+            <div id="invPhone" style="font-size:0.75rem; color:#64748b"></div>
+        </div>
+        <table class="inv-table">
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th style="text-align:right">Price</th>
+                </tr>
+            </thead>
+            <tbody id="invItems"></tbody>
+        </table>
+        <div class="inv-total-section">
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.1rem;">
+                <span>Total Amount</span>
+                <div style="text-align:right" id="invTotalContainer">
+                   <div id="invTotalLBP">LBP 0</div>
+                   <div id="invTotalUSD" style="font-size:0.9rem; color:#10b981"></div>
+                </div>
+            </div>
+            <div style="text-align:right; font-size:0.7rem; margin-top:5px;" id="invPaidStatus"></div>
+        </div>
+        <div class="inv-footer">
+            <p>Exchange Rate: 1$ = 89,000 LBP</p>
+            <p>Thank you for choosing Bitarcell!</p>
+        </div>
+    </div>
+    <div class="flex-row" style="margin-top:1.5rem">
+      <button id="downloadInvBtn">Download Image</button>
+      <button id="closeInvoiceModal" class="secondary">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fund Modal -->
+<div id="fundModal" class="modal">
+  <div class="modal-content">
+    <h3 id="fundModalTitle">Wallet Adjustment</h3>
+    <select id="fundWalletType" style="margin-bottom:0.75rem">
+        <option value="LBP">LBP Wallet</option>
+        <option value="MTC">MTC Wallet ($)</option>
+        <option value="Alfa">Alfa Wallet ($)</option>
+    </select>
+    <input type="text" id="fundDescription" placeholder="Description (e.g. Refill)">
+    <input type="number" id="fundAmount" placeholder="Amount">
+    <div class="flex-row" style="margin-top:1rem">
+      <button id="saveFundsBtn">Save</button>
+      <button id="closeFundModal" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="historyModal" class="modal">
+  <div class="modal-content" style="max-width: 500px;">
+    <h3>Transaction History</h3>
+    <div id="walletHistoryList" class="list" style="max-height:400px; overflow-y:auto"></div>
+    <button id="closeHistoryModal" class="secondary" style="margin-top:1rem">Close</button>
+  </div>
+</div>
+
+<div id="confirmModal" class="modal">
+  <div class="modal-content" style="text-align:center;">
+    <h3 style="color:var(--danger)">Confirm Action</h3>
+    <p id="confirmMessage" class="small-text">This cannot be undone.</p>
+    <div class="flex-row" style="margin-top:1.5rem">
+      <button id="confirmYesBtn" style="background:var(--danger)">Confirm Delete</button>
+      <button id="confirmNoBtn" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEYS = { SERVICES: 'b_svc', SALES: 'b_sls', HISTORY: 'b_his' };
+const EXCHANGE_RATE = 89000;
+
+let services = JSON.parse(localStorage.getItem(KEYS.SERVICES)) || [];
+let sales = JSON.parse(localStorage.getItem(KEYS.SALES)) || [];
+let walletHistory = JSON.parse(localStorage.getItem(KEYS.HISTORY)) || [];
+let cart = []; 
+let editSvcId = null, editSaleId = null, editHistId = null, pendingDel = null;
+
+function saveData() {
+  localStorage.setItem(KEYS.SERVICES, JSON.stringify(services));
+  localStorage.setItem(KEYS.SALES, JSON.stringify(sales));
+  localStorage.setItem(KEYS.HISTORY, JSON.stringify(walletHistory));
+  renderAll();
+}
+
+function format(n) { return Number(n || 0).toLocaleString(); }
+
+function formatUSD(lbp) {
+  const usd = lbp / EXCHANGE_RATE;
+  return usd.toLocaleString(undefined, { 
+    style: 'currency', 
+    currency: 'USD',
+    minimumFractionDigits: 2 
+  });
+}
+
+// Calculate balances for different types: 'LBP', 'MTC', 'Alfa'
+function calculateWalletBalance(type = 'LBP') {
+  return walletHistory
+    .filter(h => (h.type || 'LBP') === type)
+    .reduce((acc, curr) => acc + curr.amount, 0);
+}
+
+function formatDateTime(isoString) {
+  const d = new Date(isoString);
+  const date = d.toLocaleDateString();
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return `${date} at ${time}`;
+}
+
+// Helper to update placeholder based on currency type
+window.updateCostPlaceholder = () => {
+    const type = document.getElementById("sWalletType").value;
+    const pl = type === 'LBP' ? "Cost Price (LBP)" : `Cost Price ($)`;
+    document.getElementById("sCost").placeholder = pl;
+};
+
+// CART FUNCTIONS
+function updateCartUI() {
+    const cartDiv = document.getElementById("cartDisplay");
+    const tbody = document.getElementById("cartTableBody");
+    const totalEl = document.getElementById("cartTotalValue");
+    const totalUSDEl = document.getElementById("cartTotalValueUSD");
+    tbody.innerHTML = "";
+    
+    if (cart.length === 0) {
+        cartDiv.style.display = "none";
+        document.getElementById("addSaleBtn").textContent = editSaleId ? "Update Invoice" : "Process Invoice";
+        return;
+    }
+    
+    cartDiv.style.display = "block";
+    let total = 0;
+    cart.forEach((item, index) => {
+        const qty = item.quantity || 1;
+        const itemTotal = item.sell * qty;
+        total += itemTotal;
+        tbody.innerHTML += `
+            <tr>
+                <td>
+                    ${item.name}
+                    ${qty > 1 ? `<span style="font-weight:700; background:#e0e7ff; color:#4f46e5; padding:2px 6px; border-radius:4px; font-size:0.75rem; margin-left:5px">x${qty}</span>` : ''}
+                </td>
+                <td style="text-align:right">
+                   LBP ${format(itemTotal)}<br>
+                   <small style="color:var(--text-muted)">${formatUSD(itemTotal)}</small>
+                </td>
+                <td style="width:20px; text-align:right"><span style="color:red; cursor:pointer; font-size:1.2rem; padding: 0 5px;" onclick="removeFromCart(${index})">×</span></td>
+            </tr>
+        `;
+    });
+    totalEl.textContent = `LBP ${format(total)}`;
+    totalUSDEl.textContent = formatUSD(total);
+    const btnPrefix = editSaleId ? "Update Invoice" : "Process Invoice";
+    document.getElementById("addSaleBtn").textContent = `${btnPrefix} (${formatUSD(total)})`;
+}
+
+document.getElementById("addToCartBtn").onclick = () => {
+    const sId = document.getElementById("serviceSelect").value;
+    if(!sId) return;
+    const svc = services.find(s => String(s.id) === String(sId));
+    if(svc) {
+        // Grouping Logic
+        const existingItem = cart.find(i => String(i.id) === String(sId));
+        if (existingItem) {
+            existingItem.quantity = (existingItem.quantity || 1) + 1;
+        } else {
+            const newItem = JSON.parse(JSON.stringify(svc));
+            newItem.quantity = 1;
+            cart.push(newItem);
+        }
+        updateCartUI();
+    }
+};
+
+window.removeFromCart = (index) => {
+    cart.splice(index, 1);
+    updateCartUI();
+};
+
+function renderAll() {
+  document.getElementById("serviceSelect").innerHTML = services.map(s => 
+    `<option value="${s.id}">${s.name} — LBP ${format(s.sell)} (${formatUSD(s.sell)})</option>`).join("");
+  
+  renderCatalog();
+
+  // Update Recent Sales
+  const recentSalesHTML = sales.slice().sort((a,b)=>b.id-a.id).slice(0, 15).map(s => `
+    <div class="item ${s.paid==='Unpaid'?'unpaid':''}">
+      <div class="item-header">
+        <div>
+          <span style="font-weight:700; display:block">${s.customer}</span>
+          <span class="small-text">${s.service}</span>
+        </div>
+        <span class="badge ${s.paid==='Paid'?'badge-paid':'badge-unpaid'}">${s.paid}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem">
+         <div style="display:flex; flex-direction:column">
+           <span style="font-weight:600">LBP ${format(s.sell)}</span>
+           <span class="small-text" style="color:var(--success); font-weight:700">${formatUSD(s.sell)}</span>
+         </div>
+         <span class="small-text">${formatDateTime(s.date)}</span>
+      </div>
+      <div class="action-row">
+        <button class="btn-small btn-invoice" onclick="viewInvoice(${s.id})">Invoice</button>
+        <button class="btn-small btn-edit" onclick="editSale(${s.id})">Edit</button>
+        <button class="btn-small btn-delete" onclick="deleteSale(${s.id})">Remove</button>
+      </div>
+    </div>`).join("");
+  document.getElementById("salesList").innerHTML = recentSalesHTML || '<p class="small-text">No recent sales</p>';
+
+  // Update Unpaid
+  const unpaidSales = sales.filter(s => s.paid === 'Unpaid');
+  const totalUnpaid = unpaidSales.reduce((sum, s) => sum + s.sell, 0);
+  document.getElementById("unpaidTotalValue").textContent = `LBP ${format(totalUnpaid)}`;
+  document.getElementById("unpaidTotalValueUSD").textContent = formatUSD(totalUnpaid);
+  document.getElementById("unpaidList").innerHTML = unpaidSales.map(s => `
+    <div class="item unpaid">
+      <div class="item-header">
+        <div>
+          <span style="font-weight:700; display:block">${s.customer}</span>
+          <span class="small-text">${s.service}</span>
+        </div>
+        <div>
+          <button class="btn-small btn-invoice" onclick="viewInvoice(${s.id})">Invoice</button>
+          <button class="btn-small btn-pay" onclick="markPaid(${s.id})">Paid</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center">
+         <div style="display:flex; flex-direction:column">
+           <span style="font-weight:600">LBP ${format(s.sell)}</span>
+           <span class="small-text" style="color:var(--danger); font-weight:700">${formatUSD(s.sell)}</span>
+         </div>
+         <span class="small-text">${formatDateTime(s.date)}</span>
+      </div>
+    </div>`).join("") || '<p class="small-text">No unpaid sales</p>';
+
+  // Update Services
+  document.getElementById("servicesList").innerHTML = services.map(s => {
+    const costUnit = (s.walletType === 'MTC' || s.walletType === 'Alfa') ? '$' : 'LBP';
+    return `
+    <div class="item">
+      <div class="item-header">
+        <span style="font-weight:700">${s.name}</span>
+        <div style="text-align:right">
+          <span style="font-weight:600; display:block">LBP ${format(s.sell)}</span>
+          <span class="small-text" style="color:var(--success); font-weight:700">${formatUSD(s.sell)}</span>
+        </div>
+      </div>
+      <p class="small-text" style="margin:0">Cost: ${costUnit} ${format(s.cost)} <span style="font-size:0.7em; background:#f1f5f9; padding:2px 4px; border-radius:4px">${s.walletType || 'LBP'}</span></p>
+      <div class="action-row">
+        <button class="btn-small btn-edit" onclick="editService(${s.id})">Edit</button>
+        <button class="btn-small btn-delete" onclick="deleteService(${s.id})">Delete</button>
+      </div>
+    </div>`
+  }).join("");
+
+  // Update History
+  document.getElementById("walletHistoryList").innerHTML = walletHistory.slice().sort((a,b)=>b.id-a.id).map(h => {
+      const type = h.type || 'LBP';
+      const unit = (type === 'MTC' || type === 'Alfa') ? '$' : 'LBP';
+      return `
+    <div class="item">
+      <div class="item-header" style="margin:0">
+        <div>
+          <span style="font-weight:700; display:block">${h.description}</span>
+          <span class="small-text">${h.date} <strong style="color:var(--primary)">[${type}]</strong></span>
+        </div>
+        <div style="text-align:right">
+          <span style="font-weight:800; display:block; color: ${h.amount >= 0 ? 'var(--success)' : 'var(--danger)'}">
+            ${h.amount >= 0 ? '+' : ''}${format(h.amount)} ${unit}
+          </span>
+        </div>
+      </div>
+      <div class="action-row" style="margin-top:0.5rem">
+        <button class="btn-small btn-edit" onclick="editHistoryItem(${h.id})">Edit</button>
+        <button class="btn-small btn-delete" onclick="deleteHistoryItem(${h.id})">Delete</button>
+      </div>
+    </div>`
+  }).join("");
+
+  // Update Wallet Displays
+  document.getElementById("walletLBPDisplay").textContent = format(calculateWalletBalance('LBP'));
+  document.getElementById("walletMTCDisplay").textContent = format(calculateWalletBalance('MTC'));
+  document.getElementById("walletAlfaDisplay").textContent = format(calculateWalletBalance('Alfa'));
+  
+  recalcAnalytics();
+}
+
+// INVOICE LOGIC
+window.viewInvoice = (id) => {
+    const sale = sales.find(s => s.id === id);
+    if(!sale) return;
+
+    document.getElementById("invId").textContent = sale.id.toString().slice(-6);
+    document.getElementById("invDate").textContent = formatDateTime(sale.date);
+    document.getElementById("invCustomer").textContent = sale.customer;
+    document.getElementById("invPhone").textContent = sale.phone || "";
+    document.getElementById("invTotalLBP").textContent = `LBP ${format(sale.sell)}`;
+    document.getElementById("invTotalUSD").textContent = formatUSD(sale.sell);
+    document.getElementById("invPaidStatus").textContent = sale.paid.toUpperCase();
+    document.getElementById("invPaidStatus").style.color = sale.paid === 'Paid' ? '#10b981' : '#ef4444';
+
+    const itemsTbody = document.getElementById("invItems");
+    itemsTbody.innerHTML = "";
+    
+    if(sale.items && sale.items.length > 0) {
+        sale.items.forEach(it => {
+            const qty = it.quantity || 1;
+            const total = it.sell * qty;
+            const nameDisplay = qty > 1 ? `${it.name} <span style="font-weight:bold; font-size:0.8em">x${qty}</span>` : it.name;
+            itemsTbody.innerHTML += `<tr><td>${nameDisplay}</td><td style="text-align:right">LBP ${format(total)}<br><small style="color:#64748b">${formatUSD(total)}</small></td></tr>`;
+        });
+    } else {
+        itemsTbody.innerHTML += `<tr><td>${sale.service}</td><td style="text-align:right">LBP ${format(sale.sell)}<br><small style="color:#64748b">${formatUSD(sale.sell)}</small></td></tr>`;
+    }
+
+    document.getElementById("invoiceModal").style.display = "flex";
+};
+
+document.getElementById("closeInvoiceModal").onclick = () => {
+    document.getElementById("invoiceModal").style.display = "none";
+};
+
+document.getElementById("downloadInvBtn").onclick = () => {
+    const area = document.getElementById("invoiceCaptureArea");
+    html2canvas(area, { scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Invoice_${document.getElementById("invId").textContent}.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+};
+
+function renderCatalog() {
+  const groups = {};
+  services.forEach(s => {
+    const firstWord = s.name.split(' ')[0] || "Other";
+    if (!groups[firstWord]) groups[firstWord] = [];
+    groups[firstWord].push(s);
+  });
+  let html = "";
+  Object.keys(groups).sort().forEach(groupName => {
+    html += `<div class="catalog-group"><div class="catalog-title">${groupName}</div>`;
+    groups[groupName].sort((a, b) => a.name.localeCompare(b.name)).forEach(s => {
+      html += `
+        <div class="catalog-item">
+            <span>${s.name}</span>
+            <div class="catalog-price">
+                LBP ${format(s.sell)}<br>
+                <small style="color:var(--success); font-size:0.75rem">${formatUSD(s.sell)}</small>
+            </div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById("catalogList").innerHTML = html || '<p class="small-text">No services added yet.</p>';
+}
+
+// Toggle Buttons
+document.getElementById("toggleCatalogBtn").onclick = (e) => {
+  const content = document.getElementById("catalogContent");
+  const isHidden = content.style.display === "none";
+  content.style.display = isHidden ? "block" : "none";
+  e.target.textContent = isHidden ? "Hide Catalog" : "Show Catalog";
+};
+
+document.getElementById("toggleRecentBtn").onclick = (e) => {
+  const content = document.getElementById("recentActivityContent");
+  const isHidden = content.style.display === "none";
+  content.style.display = isHidden ? "block" : "none";
+  e.target.textContent = isHidden ? "Hide Recent Sales" : "Show Recent Sales";
+};
+
+document.getElementById("toggleServicesBtn").onclick = (e) => {
+  const content = document.getElementById("servicesContent");
+  const isHidden = content.style.display === "none";
+  content.style.display = isHidden ? "block" : "none";
+  e.target.textContent = isHidden ? "Hide Service List" : "Show All Services";
+};
+
+document.getElementById("toggleAnalyticsBtn").onclick = (e) => {
+  const content = document.getElementById("analyticsContent");
+  const isHidden = content.style.display === "none";
+  content.style.display = isHidden ? "block" : "none";
+  e.target.textContent = isHidden ? "Hide Analytics" : "Show Analytics";
+};
+
+document.getElementById("loginBtn").onclick = () => {
+  if(document.getElementById("loginUser").value === "admin" && document.getElementById("loginPass").value === "admin123") {
+    localStorage.setItem("b_login", "1");
+    showApp();
+  } else alert("Access Denied");
+};
+
+function showApp() {
+  document.getElementById("loginCard").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("navbar").style.display = "flex";
+  renderAll();
+}
+
+document.getElementById("addServiceBtn").onclick = () => {
+  const n = document.getElementById("sName").value;
+  const c = Number(document.getElementById("sCost").value);
+  const s = Number(document.getElementById("sSell").value);
+  const wType = document.getElementById("sWalletType").value || 'LBP';
+  
+  if(!n || !c || !s) return;
+  
+  if(editSvcId) {
+    const i = services.findIndex(x => x.id === editSvcId);
+    services[i] = { id: editSvcId, name: n, cost: c, sell: s, walletType: wType };
+    editSvcId = null;
+    document.getElementById("addServiceBtn").textContent = "Save Service";
+    document.getElementById("serviceFormTitle").textContent = "Add Service";
+  } else {
+    services.push({ id: Date.now(), name: n, cost: c, sell: s, walletType: wType });
+  }
+  document.getElementById("sName").value = document.getElementById("sCost").value = document.getElementById("sSell").value = "";
+  // Reset select to LBP default
+  document.getElementById("sWalletType").value = "LBP";
+  updateCostPlaceholder();
+  saveData();
+};
+
+window.editService = (id) => {
+  const s = services.find(x => x.id === id);
+  document.getElementById("sName").value = s.name;
+  document.getElementById("sCost").value = s.cost;
+  document.getElementById("sSell").value = s.sell;
+  document.getElementById("sWalletType").value = s.walletType || 'LBP';
+  updateCostPlaceholder();
+  
+  editSvcId = id; 
+  document.getElementById("addServiceBtn").textContent = "Update Service";
+  document.getElementById("serviceFormTitle").textContent = "Edit Service";
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+document.getElementById("addSaleBtn").onclick = () => {
+  const c = document.getElementById("cName").value;
+  if(!c) { alert("Please enter a customer name"); return; }
+  
+  let finalItems = [], totalCost = 0, totalSell = 0;
+  
+  // Costs per wallet type
+  let costs = { 'LBP': 0, 'MTC': 0, 'Alfa': 0 };
+
+  if (cart.length > 0) {
+      finalItems = [...cart];
+      totalSell = cart.reduce((acc, i) => acc + (i.sell * (i.quantity || 1)), 0);
+      // Group costs by wallet type
+      cart.forEach(i => {
+          const type = i.walletType || 'LBP';
+          costs[type] += (i.cost * (i.quantity || 1));
+      });
+  } else {
+      const sid = document.getElementById("serviceSelect").value;
+      if(!sid) { alert("Please add at least one item to the cart"); return; }
+      const svc = services.find(x => String(x.id) === String(sid));
+      finalItems = [JSON.parse(JSON.stringify(svc))];
+      totalSell = svc.sell;
+      const type = svc.walletType || 'LBP';
+      costs[type] = svc.cost;
+  }
+  
+  // Calculate total cost converted to LBP for analytics (just for profit calc)
+  // MTC/Alfa cost is in dollars, assume exchange rate for profit reporting? 
+  // Simplified: Profit = Sell (LBP) - Cost (converted to LBP)
+  let totalCostInLBP = costs['LBP'] + (costs['MTC'] * EXCHANGE_RATE) + (costs['Alfa'] * EXCHANGE_RATE);
+
+  // Check balances
+  if(costs['LBP'] > 0 && calculateWalletBalance('LBP') < costs['LBP']) { alert("Insufficient funds in LBP Wallet"); return; }
+  if(costs['MTC'] > 0 && calculateWalletBalance('MTC') < costs['MTC']) { alert("Insufficient funds in MTC ($) Wallet"); return; }
+  if(costs['Alfa'] > 0 && calculateWalletBalance('Alfa') < costs['Alfa']) { alert("Insufficient funds in Alfa ($) Wallet"); return; }
+
+  const saleId = editSaleId || Date.now();
+  const description = finalItems.length > 1 ? `Invoice #${saleId.toString().slice(-4)} (${finalItems.length} items)` : finalItems[0].name;
+  const currentTime = new Date().toISOString();
+
+  const sale = { 
+    id: saleId, customer: c, phone: document.getElementById("cPhone").value, service: description,
+    items: finalItems, sell: totalSell, cost: totalCostInLBP, profit: totalSell - totalCostInLBP, 
+    date: editSaleId ? sales.find(x => x.id === editSaleId).date : currentTime, 
+    paid: document.getElementById("salePaidStatus").value 
+  };
+
+  if(!editSaleId) {
+    // Create wallet deductions
+    if(costs['LBP'] > 0) walletHistory.push({ id: Date.now(), refId: saleId, type: 'LBP', amount: -costs['LBP'], description: `Sale: ${description} (${c})`, date: new Date().toLocaleString() });
+    if(costs['MTC'] > 0) walletHistory.push({ id: Date.now() + 1, refId: saleId, type: 'MTC', amount: -costs['MTC'], description: `Sale: ${description} (${c})`, date: new Date().toLocaleString() });
+    if(costs['Alfa'] > 0) walletHistory.push({ id: Date.now() + 2, refId: saleId, type: 'Alfa', amount: -costs['Alfa'], description: `Sale: ${description} (${c})`, date: new Date().toLocaleString() });
+    
+    sales.push(sale);
+    viewInvoice(saleId); 
+  } else {
+    // Editing is complex with multiple wallets involved. Simplification:
+    // Remove old history for this sale, add new.
+    sales[sales.findIndex(x => x.id === editSaleId)] = sale;
+    walletHistory = walletHistory.filter(h => h.refId !== editSaleId);
+    
+    if(costs['LBP'] > 0) walletHistory.push({ id: Date.now(), refId: saleId, type: 'LBP', amount: -costs['LBP'], description: `Sale: ${description} (${c})`, date: new Date().toLocaleString() });
+    if(costs['MTC'] > 0) walletHistory.push({ id: Date.now() + 1, refId: saleId, type: 'MTC', amount: -costs['MTC'], description: `Sale: ${description} (${c})`, date: new Date().toLocaleString() });
+    if(costs['Alfa'] > 0) walletHistory.push({ id: Date.now() + 2, refId: saleId, type: 'Alfa', amount: -costs['Alfa'], description: `Sale: ${description} (${c})`, date: new Date().toLocaleString() });
+
+    clearSaleForm();
+  }
+  
+  document.getElementById("cName").value = document.getElementById("cPhone").value = "";
+  cart = []; updateCartUI(); saveData();
+};
+
+function clearSaleForm() {
+    editSaleId = null;
+    document.getElementById("cName").value = "";
+    document.getElementById("cPhone").value = "";
+    document.getElementById("addSaleBtn").textContent = "Process Invoice";
+    document.getElementById("saleFormTitle").textContent = "New Sale / Invoice";
+    document.getElementById("cancelEditBtn").style.display = "none";
+    cart = [];
+    updateCartUI();
+}
+
+document.getElementById("cancelEditBtn").onclick = clearSaleForm;
+
+window.editSale = (id) => {
+  const sale = sales.find(x => x.id === id);
+  if(!sale) return;
+
+  // Load items into cart
+  if(sale.items && sale.items.length > 0) {
+     const rawItems = JSON.parse(JSON.stringify(sale.items)); 
+     cart = [];
+     rawItems.forEach(item => {
+        const existing = cart.find(c => c.id === item.id);
+        if(existing) {
+             existing.quantity = (existing.quantity || 1) + (item.quantity || 1);
+        } else {
+             if(!item.quantity) item.quantity = 1;
+             cart.push(item);
+        }
+     });
+  } else {
+     // Legacy single item sales
+     const legacySvc = services.find(s => s.name === sale.service);
+     if(legacySvc) {
+        const item = JSON.parse(JSON.stringify(legacySvc));
+        item.quantity = 1;
+        cart = [item];
+     }
+     else cart = [{ name: sale.service, sell: sale.sell, cost: sale.cost, quantity: 1, walletType: 'LBP' }];
+  }
+
+  editSaleId = id; 
+  document.getElementById("cName").value = sale.customer;
+  document.getElementById("cPhone").value = sale.phone || "";
+  document.getElementById("salePaidStatus").value = sale.paid;
+  document.getElementById("saleFormTitle").textContent = "Edit Sale / Invoice";
+  document.getElementById("addSaleBtn").textContent = "Update Invoice";
+  document.getElementById("cancelEditBtn").style.display = "block";
+  
+  updateCartUI();
+  window.scrollTo({ top: document.getElementById("saleFormTitle").offsetTop - 100, behavior: 'smooth' });
+};
+
+window.markPaid = (id) => { const s = sales.find(x => x.id === id); if(s) { s.paid = "Paid"; saveData(); } };
+
+// MODAL HANDLER
+const modalHandler = (id, closeId) => {
+  const m = document.getElementById(id);
+  if(closeId) document.getElementById(closeId).onclick = () => m.style.display = "none";
+};
+modalHandler("fundModal", "closeFundModal");
+modalHandler("historyModal", "closeHistoryModal");
+
+// Open Fund Modal with Type pre-filled
+window.openFundModal = (type) => {
+    editHistId = null; 
+    document.getElementById("fundModalTitle").textContent = `Add Funds to ${type}`;
+    document.getElementById("fundWalletType").value = type;
+    document.getElementById("fundAmount").value = "";
+    document.getElementById("fundDescription").value = "";
+    document.getElementById("fundModal").style.display = "flex";
+}
+
+// Open History
+document.getElementById("openHistoryModal").onclick = () => {
+    document.getElementById("historyModal").style.display = "flex";
+}
+
+document.getElementById("saveFundsBtn").onclick = () => {
+  const a = Number(document.getElementById("fundAmount").value);
+  const t = document.getElementById("fundWalletType").value;
+  if(!a) return;
+  
+  if(editHistId) {
+    const idx = walletHistory.findIndex(x => x.id === editHistId);
+    walletHistory[idx].amount = a; 
+    walletHistory[idx].description = document.getElementById("fundDescription").value;
+    walletHistory[idx].type = t;
+  } else {
+    walletHistory.push({ id: Date.now(), amount: a, type: t, description: document.getElementById("fundDescription").value || "Fund", date: new Date().toLocaleString() });
+  }
+  document.getElementById("fundModal").style.display = "none"; saveData();
+};
+
+window.editHistoryItem = (id) => {
+  const h = walletHistory.find(x => x.id === id);
+  editHistId = id; 
+  document.getElementById("fundAmount").value = h.amount;
+  document.getElementById("fundDescription").value = h.description;
+  document.getElementById("fundWalletType").value = h.type || 'LBP';
+  document.getElementById("fundModalTitle").textContent = "Edit Transaction";
+  document.getElementById("fundModal").style.display = "flex";
+};
+
+document.getElementById("searchBtn").onclick = () => {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  if(!q) return;
+  document.getElementById("searchResults").innerHTML = sales.filter(s => s.customer.toLowerCase().includes(q) || s.service.toLowerCase().includes(q)).map(s => `
+    <div class="item">
+        <div class="item-header"><strong>${s.customer}</strong><span class="badge ${s.paid==='Paid'?'badge-paid':'badge-unpaid'}">${s.paid}</span></div>
+        <div class="small-text">${s.service} - LBP ${format(s.sell)} (${formatUSD(s.sell)})</div>
+        <div class="action-row">
+            <button class="btn-small btn-invoice" onclick="viewInvoice(${s.id})">Invoice</button>
+            <button class="btn-small btn-edit" onclick="editSale(${s.id})">Edit</button>
+            <button class="btn-small btn-delete" onclick="deleteSale(${s.id})">Delete</button>
+        </div>
+    </div>`).join("") || "No match found";
+};
+
+document.getElementById("clearSearchBtn").onclick = () => { document.getElementById("searchInput").value = ""; document.getElementById("searchResults").innerHTML = ""; };
+
+function confirmDelete(id, type) {
+  document.getElementById("confirmModal").style.display = "flex";
+  pendingDel = () => {
+    if(type==='svc') services = services.filter(x => x.id !== id);
+    else if(type==='sale') { sales = sales.filter(x => x.id !== id); walletHistory = walletHistory.filter(x => x.refId !== id); }
+    else if(type==='hist') walletHistory = walletHistory.filter(x => x.id !== id);
+    saveData();
+  };
+}
+document.getElementById("confirmYesBtn").onclick = () => { pendingDel(); document.getElementById("confirmModal").style.display = "none"; };
+document.getElementById("confirmNoBtn").onclick = () => document.getElementById("confirmModal").style.display = "none";
+
+window.deleteService = id => confirmDelete(id, 'svc');
+window.deleteSale = id => confirmDelete(id, 'sale');
+window.deleteHistoryItem = id => confirmDelete(id, 'hist');
+
+function recalcAnalytics() {
+  const daily = {}, monthly = {};
+  sales.forEach(s => {
+    const d = new Date(s.date), dateStr = d.toLocaleDateString(), monthStr = d.toLocaleString('default', { month: 'long', year: 'numeric' });
+    if(!daily[dateStr]) daily[dateStr] = { count: 0, sales: 0, profit: 0 };
+    daily[dateStr].count++; daily[dateStr].sales += s.sell; daily[dateStr].profit += s.profit;
+    if(!monthly[monthStr]) monthly[monthStr] = { count: 0, sales: 0, profit: 0 };
+    monthly[monthStr].count++; monthly[monthStr].sales += s.sell; monthly[monthStr].profit += s.profit;
+  });
+  const dailySorted = Object.entries(daily).sort((a,b) => new Date(b[0]) - new Date(a[0])).slice(0, 7);
+  document.getElementById("dailyAnalyticsTable").innerHTML = dailySorted.map(([date, data]) => `<tr><td>${date}</td><td>${data.count}</td><td>${format(data.sales)}</td><td style="color:var(--success); font-weight:600">${format(data.profit)}</td></tr>`).join("");
+  const monthlySorted = Object.entries(monthly).sort((a,b) => new Date(b[0]) - new Date(a[0]));
+  document.getElementById("monthlyAnalyticsTable").innerHTML = monthlySorted.map(([month, data]) => `<tr><td>${month}</td><td>${data.count}</td><td>${format(data.sales)}</td><td style="color:var(--success); font-weight:600">${format(data.profit)}</td></tr>`).join("");
+}
+
+if(localStorage.getItem("b_login") === "1") showApp();
+</script>
+</body>
+</html>
